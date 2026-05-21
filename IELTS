@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Academic Listening Examination Portal - Advanced Level</title>
+    <style>
+        :root {
+            --primary-color: #0d5c75;
+            --secondary-color: #f8fafc;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            color: var(--text-color);
+            background-color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Overlay Screens */
+        .overlay-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            max-width: 650px;
+            width: 90%;
+            text-align: center;
+            border-top: 8px solid var(--primary-color);
+        }
+
+        .modal-box h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .modal-box p {
+            margin: 10px 0;
+            font-size: 16px;
+            text-align: justify;
+            line-height: 1.5;
+        }
+
+        .modal-box ul {
+            text-align: left;
+            margin: 20px 0;
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .modal-box input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .btn-action {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #094356;
+        }
+
+        #score-screen {
+            display: none;
+            background: rgba(0, 0, 0, 0.7);
+        }
+
+        .score-highlight {
+            font-size: 28px !important;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 15px 0 !important;
+            text-align: center !important;
+        }
+
+        /* Header Layout */
+        header {
+            background: var(--secondary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 65px;
+        }
+
+        .test-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-submit {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Audio Controller Panel */
+        .audio-panel {
+            background: #e2e8f0;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .audio-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* Main Workspace Container */
+        .main-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f8fafc;
+        }
+
+        .part-container {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .part-container.active {
+            display: block;
+        }
+
+        .part-header {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Question Components */
+        .section-block {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #334155;
+            font-size: 16px;
+            background: #edf2f7;
+            padding: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .q-row {
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .q-num {
+            font-weight: bold;
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .inline-input {
+            width: 180px;
+            padding: 5px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            margin: 0 5px;
+        }
+
+        .options-group {
+            margin-left: 25px;
+            margin-top: 5px;
+        }
+
+        .option-item {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Map and Diagram Graphic Box */
+        .graphic-wrapper {
+            background: #fff;
+            border: 1px dashed #94a3b8;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            border-radius: 6px;
+        }
+
+        .map-grid {
+            display: inline-grid;
+            grid-template-columns: repeat(3, 130px);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .map-node {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 15px 5px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+
+        /* Footer Control */
+        footer {
+            background: var(--secondary-color);
+            border-top: 1px solid var(--border-color);
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--danger-color);
+            background: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-nav {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-nav:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        .correct-ans {
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 14px;
+            margin-left: 10px;
+            display: inline-block;
+        }
+
+        .review-mode input, .review-mode select {
+            pointer-events: none;
+            background-color: #f1f5f9 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="highlight-menu" style="position: fixed; display: none; background: #1e293b; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; z-index: 10000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">Highlight</div>
+
+    <div id="start-screen" class="overlay-screen">
+        <div class="modal-box">
+            <h1>IELTS Academic Listening - Advanced Challenge (Band 7.5+)</h1>
+            <p><strong>Instructions:</strong> This test consists of 3 Parts with 40 advanced questions total. The total duration of the session is 40 minutes. Each part features a distinct built-in AI story track utilizing high-level academic vocabulary and rapid native speech parameters.</p>
+            <ul>
+                <li>Once you click the "Play Audio" button inside, the computer will simulate a full listening exam room sequence.</li>
+                <li>The engine includes an official introduction, 30-second silent intervals to analyze questions, dynamic dual-voice (Male/Female) dialogues, and official closing text.</li>
+                <li>Answer all questions as you listen. You can navigate between parts using the bottom controls.</li>
+            </ul>
+            <input type="text" id="candidate-name" placeholder="Enter your full name to begin..." autocomplete="off">
+            <button class="btn-action" onclick="startTest()">Start Examination</button>
+        </div>
+    </div>
+
+    <div id="score-screen" class="overlay-screen">
+        <div class="modal-box">
+            <h1>Examination Performance Report</h1>
+            <p>Candidate: <strong id="score-candidate-name">Name</strong></p>
+            <p class="score-highlight" id="score-raw-out">Score: 0 / 40</p>
+            <p style="font-size: 20px; margin-bottom: 25px; text-align: center;">Estimated Band Score: <strong id="score-band-out" style="color: var(--success-color);">0.0</strong></p>
+            <button class="btn-action" onclick="closeScoreScreen()">Review Answers & Audio</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="test-title">IELTS Listening Portal - Advanced Test Edition (<span id="display-name">Guest</span>)</div>
+        <div class="header-controls">
+            <button class="btn-submit" onclick="submitTest(false)">Submit Test</button>
+        </div>
+    </header>
+
+    <div class="audio-panel">
+        <button id="audio-control-btn" class="audio-btn" onclick="toggleAudio()">Play Audio</button>
+        <div class="volume-container">
+            <span>Volume:</span>
+            <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.8" oninput="adjustVolume()">
+        </div>
+        <span id="audio-status" style="font-size: 13px; color: #64748b; font-style: italic;">Audio is stopped. Click play to start built-in AI voice generation.</span>
+    </div>
+
+    <div class="main-container">
+
+        <div id="part1" class="part-container active">
+            <div class="part-header">
+                <h2>PART 1: Questions 1 - 14</h2>
+                <p style="font-style: italic; color: #64748b;">Story: A dynamic debate between two marine biologists configuring procurement variables for deep-sea core incubator technology.</p>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title">Questions 1 - 7: Complete the notes below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer.</div>
+                <div class="q-row">
+                    <span class="q-num">1</span> Category of Incubator System Selected: <input type="text" id="q1" class="inline-input user-ans">
+                </div>
+                <div class="q-row">
+                    <span class="q-num">2</span> Mandatory Calibration Interval Period: <input type="text" id="q2" class="inline-input user-ans"> <strong>weeks</strong>.
+                </div>
+                <div class="q-row">
+                    <span class="q-num">3</span> Initial Maintenance Premium Fee: £ <input type="text" id="q3" class="inline-input user-ans">.
+                </div>
+                <div class="q-row">
+                    <span class="q-num">4</span> Complimentary Software Diagnostic Nodes Licensed: <input type="text" id="q4" class="inline-input user-ans">.
+                </div>
+                <div class="q-row">
+                    <span class="q-num">5</span> Scheduled Deep-Sea Deployment Date: <input type="text" id="q5" class="inline-input user-ans"> <strong>of September</strong>.
+                </div>
+                <div class="q-row">
+                    <span class="q-num">6</span> Preferred Sensory Array Storage Quadrant: <input type="text" id="q6" class="inline-input user-ans">.
+                </div>
+                <div class="q-row">
+                    <span class="q-num">7</span> Telemetry Tracking Unit Serial Identifier: <input type="text" id="q7" class="inline-input user-ans">.
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title">Questions 8 - 14: Label the Core Pressurized Sub-surface Chamber Diagram below. Write NO MORE THAN TWO WORDS for each answer.</div>
+                <div class="graphic-wrapper">
+                    <div style="border: 2px solid #0d5c75; padding: 25px; display: inline-block; width: 85%; background-color: #fafbfd; text-align: left; line-height: 1.8;">
+                        <h4 style="text-align: center; margin-bottom: 15px; color: #0d5c75;">Advanced Sub-surface Chamber Layout Matrix</h4>
+                        <p style="border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 12px;">• <strong>Top Preservation Deck:</strong> High-pressure <span class="q-num">[8]</span> <input type="text" id="q8" class="inline-input user-ans"> to manage compression seals.</p>
+                        <p style="border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 12px;">• <strong>Thermal Insulation Matrix:</strong> Outer shield uses porous <span class="q-num">[9]</span> <input type="text" id="q9" class="inline-input user-ans"> layered with thick dense <span class="q-num">[10]</span> <input type="text" id="q10" class="inline-input user-ans"> mesh structures.</p>
+                        <p style="border-bottom: 1px dashed #94a3b8; padding-bottom: 8px; margin-bottom: 12px;">• <strong>Hydraulic Stabilizer Base:</strong> Built-in active <span class="q-num">[11]</span> <input type="text" id="q11" class="inline-input user-ans"> to minimize sub-surface oceanic vibration waves.</p>
+                        <p style="margin-top: 15px; font-size: 13px; color: #475569;">• Secondary Control Code: <span class="q-num">[12]</span> <input type="text" id="q12" class="inline-input user-ans"> | Target Port: <span class="q-num">[13]</span> <input type="text" id="q13" class="inline-input user-ans"> | Verification Officer: <span class="q-num">[14]</span> <input type="text" id="q14" class="inline-input user-ans"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="part2" class="part-container">
+            <div class="part-header">
+                <h2>PART 2: Questions 15 - 27</h2>
+                <p style="font-style: italic; color: #64748b;">Story: An academic briefing delivered by a senior urban planning professor regarding the layout configurations of an Eco-Architectural Complex.</p>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title">Questions 15 - 20: Label the Eco-Complex Zonal Blueprint map layout below. Choose from letters A-F inside the infrastructure grid.</div>
+                <div class="graphic-wrapper">
+                    <h3>Eco-Architectural Complex Zonal Layout</h3>
+                    <div class="map-grid">
+                        <div class="map-node">Node A<br>Ticketing Hall</div>
+                        <div class="map-node">Node B<br>Oil Paintings</div>
+                        <div class="map-node">Node C<br>Sculptures</div>
+                        <div class="map-node">Node D<br>Photography</div>
+                        <div class="map-node">Node E<br>Digital Studio</div>
+                        <div class="map-node">Node F<br>Gift Shop</div>
+                    </div>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">15</span> The Contemporary Sculpture Pavilion is located at node <select id="q15" class="user-ans"><option value="">---</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">16</span> The Historical Oil Paintings Gallery is located at node <select id="q16" class="user-ans"><option value="">---</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">17</span> The Modern Photography Exhibition is situated at node <select id="q17" class="user-ans"><option value="">---</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">18</span> The Interactive Digital Media Studio is located at node <select id="q18" class="user-ans"><option value="">---</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">19</span> The Souvenir Gift Shop can be accessed directly at node <select id="q19" class="user-ans"><option value="">---</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">20</span> The Central Cafeteria and Lounge area is found at node <select id="q20" class="user-ans"><option value="">---</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title">Questions 21 - 27: Do the statements below agree with the data parameters declared by the speaker? Choose TRUE, FALSE, or NOT GIVEN.</div>
+                <div class="q-row">
+                    <span class="q-num">21</span> Flash photography is completely prohibited inside all zones of the exhibition center.<br>
+                    <select id="q21" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">22</span> The main exhibition center building undergoes a full restoration process every five years.<br>
+                    <select id="q22" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">23</span> The classical building structure was originally constructed during the late nineteenth century.<br>
+                    <select id="q23" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">24</span> Cloakroom storage options require an additional fee for weekend visitors.<br>
+                    <select id="q24" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">25</span> Guided educational tours take place every hour on the dot during weekdays.<br>
+                    <select id="q25" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">26</span> The interactive virtual reality headsets must be booked online three days in advance.<br>
+                    <select id="q26" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+                <div class="q-row">
+                    <span class="q-num">27</span> The gallery directors intend to launch an outdoor sculpture park next summer.<br>
+                    <select id="q27" class="user-ans"><option value="">---</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                </div>
+            </div>
+        </div>
+
+        <div id="part3" class="part-container">
+            <div class="part-header">
+                <h2>PART 3: Questions 28 - 40</h2>
+                <p style="font-style: italic; color: #64748b;">Story: An intense critical debate among doctorate economics candidates evaluating financial lifecycle models for renewable energy implementations.</p>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title">Questions 28 - 40: Select the most accurate analytical option alternative letter A, B, C, or D.</div>
+                
+                <div class="q-row">
+                    <span class="q-num">28</span> What primary flaw did the team identify regarding their initial blueprints for the house?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q28" value="A"> A. The windows allowed too much heat loss during winter.</div>
+                        <div class="option-item"><input type="radio" name="q28" value="B"> B. The foundation concrete layer cracked under heavy weight load.</div>
+                        <div class="option-item"><input type="radio" name="q28" value="C"> C. The roof pitch angle was completely unsafe for solar panels.</div>
+                        <div class="option-item"><input type="radio" name="q28" value="D"> D. The budget estimation failed to cover plumbing pipes cost.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">29</span> Why did Professor Davis reject their first choice of insulation material?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q29" value="A"> A. It released harmful chemical gases when exposed to sunlight.</div>
+                        <div class="option-item"><input type="radio" name="q29" value="B"> B. It was far too expensive to transport from overseas factories.</div>
+                        <div class="option-item"><input type="radio" name="q29" value="C"> C. It lacked the mandatory water resistance certification.</div>
+                        <div class="option-item"><input type="radio" name="q29" value="D"> D. The thickness reduced the indoor usable living space.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">30</span> Which material do the students finally select for the external wall paneling?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q30" value="A"> A. Recycled timber boards treated with organic oil.</div>
+                        <div class="option-item"><input type="radio" name="q30" value="B"> B. Pre-fabricated composite steel sheets.</div>
+                        <div class="option-item"><input type="radio" name="q30" value="C"> C. Polished volcanic stone tiles.</div>
+                        <div class="option-item"><input type="radio" name="q30" value="D"> D. Fiber-glass reinforced plastic layers.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">31</span> What is the main power source for the smart heating grid system?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q31" value="A"> A. A roof-mounted solar photovoltaic array grid.</div>
+                        <div class="option-item"><input type="radio" name="q31" value="B"> B. An underground geothermal heat pump line.</div>
+                        <div class="option-item"><input type="radio" name="q31" value="C"> C. A localized small scale wind turbine generator.</div>
+                        <div class="option-item"><input type="radio" name="q31" value="D"> D. Biomass fuel generators burning compressed wood waste.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">32</span> How will the group demonstrate their architectural workflow model during the finals?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q32" value="A"> A. By executing a real-time 3D interactive virtual walkthrough.</div>
+                        <div class="option-item"><input type="radio" name="q32" value="B"> B. Building a scale model out of balsa wood sheets.</div>
+                        <div class="option-item"><input type="radio" name="q32" value="C"> C. Displaying high-resolution large-format printed posters.</div>
+                        <div class="option-item"><input type="radio" name="q32" value="D"> D. Playing a pre-recorded animated stop-motion short clip.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">33</span> What specific task is assigned to Chloe to complete before their next meeting?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q33" value="A"> A. Calculating the total embedded carbon metrics of the concrete.</div>
+                        <div class="option-item"><input type="radio" name="q33" value="B"> B. Drafting the budget spreadsheet for interior lighting fixtures.</div>
+                        <div class="option-item"><input type="radio" name="q33" value="C"> C. Emailing the engineering department for wind tolerance data.</div>
+                        <div class="option-item"><input type="radio" name="q33" value="D"> D. Purchasing rendering licenses for the design software.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">34</span> Which software engine is chosen to map out structural stress lines?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q34" value="A"> A. An advanced finite element analysis plug-in.</div>
+                        <div class="option-item"><input type="radio" name="q34" value="B"> B. A standard architectural drafting application program.</div>
+                        <div class="option-item"><input type="radio" name="q34" value="C"> C. Cloud-based open ledger documentation database sheets.</div>
+                        <div class="option-item"><input type="radio" name="q34" value="D"> D. Graphic vector editing software suites.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">35</span> Which challenge did they face when gathering regional weather metrics?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q35" value="A"> A. The local meteorological website database was corrupted.</div>
+                        <div class="option-item"><input type="radio" name="q35" value="B"> B. The university weather station device broke down due to lightning.</div>
+                        <div class="option-item"><input type="radio" name="q35" value="C"> C. The weather station required an expensive subscription to access.</div>
+                        <div class="option-item"><input type="radio" name="q35" value="D"> D. The available data only covered rainfall, leaving out wind speeds.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">36</span> Why did the group decide to change the rainwater collection tank placement?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q36" value="A"> A. The weight of the full water tank would stress the roof frames.</div>
+                        <div class="option-item"><input type="radio" name="q36" value="B"> B. It blocked the path of emergency staircase egress lines.</div>
+                        <div class="option-item"><input type="radio" name="q36" value="C"> C. The tank outline ruined the modern aesthetic look of the facade.</div>
+                        <div class="option-item"><input type="radio" name="q36" value="D"> D. It was prone to freezing due to high exposure to northern winds.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">37</span> What will be the core focus of the assignment's summary conclusion?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q37" value="A"> A. A comparative lifecycle cost benefit financial matrix.</div>
+                        <div class="option-item"><input type="radio" name="q37" value="B"> B. A detailed biography of sustainable design pioneers.</div>
+                        <div class="option-item"><input type="radio" name="q37" value="C"> C. A manual for plumbing system maintenance procedures.</div>
+                        <div class="option-item"><input type="radio" name="q37" value="D"> D. A list of government green building subsidies available.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">38</span> Who will perform the final formatting sweep of the document text?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q38" value="A"> A. All three group members sitting together to verify citations.</div>
+                        <div class="option-item"><input type="radio" name="q38" value="B"> B. Professor Davis during his private office consultation hour.</div>
+                        <div class="option-item"><input type="radio" name="q38" value="C"> C. An external paid freelance grammar editor.</div>
+                        <div class="option-item"><input type="radio" name="q38" value="D"> D. Chloe's classmate who is an expert in typography layouts.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">39</span> When must the final digital file be uploaded to the submission server?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q39" value="A"> A. By 2 PM on Wednesday afternoon exactly.</div>
+                        <div class="option-item"><input type="radio" name="q39" value="B"> B. Before midnight on Friday server time.</div>
+                        <div class="option-item"><input type="radio" name="q39" value="C"> C. This coming Monday morning by 9 AM.</div>
+                        <div class="option-item"><input type="radio" name="q39" value="D"> D. At the final day of the current calendar month.</div>
+                    </div>
+                </div>
+
+                <div class="q-row">
+                    <span class="q-num">40</span> What grade outcome does the team realistically aim to achieve?
+                    <div class="options-group">
+                        <div class="option-item"><input type="radio" name="q40" value="A"> A. A clean first class distinction score metric.</div>
+                        <div class="option-item"><input type="radio" name="q40" value="B"> B. A safe standard pass tier evaluation.</div>
+                        <div class="option-item"><input type="radio" name="q40" value="C"> C. A generic standard merit evaluation tier.</div>
+                        <div class="option-item"><input type="radio" name="q40" value="D"> D. An incomplete grade requiring revision.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <div id="timer">40:00</div>
+        <div class="nav-buttons">
+            <button id="btn-prev" class="btn-nav" onclick="changePart(-1)" disabled>Previous Part</button>
+            <button id="btn-next" class="btn-nav" onclick="changePart(1)">Next Part</button>
+        </div>
+    </footer>
+
+    <script>
+        let currentPart = 1;
+        let totalTime = 40 * 60; 
+        let timerInterval;
+        let isPlaying = false;
+        let currentVolume = 0.8;
+
+        // Native JS Object Matrix with standard single quotes to avoid JSON breaking errors
+        const audioSequence = {
+            part1: [
+                { speaker: 'N', text: 'Welcome to the IELTS Academic Listening Test. This examination consists of three complex analytical segments with forty questions total. You will listen to distinct field recordings and must log answers based on fluid information streams.' },
+                { speaker: 'N', text: 'You now have exactly thirty seconds to parse and read diagnostic questions one to seven.' },
+                { speaker: 'PAUSE', duration: 30000 },
+                { speaker: 'N', text: 'Part one. Listen to the debate between two marine biologists configuring procurement variables.' },
+                { speaker: 'M', text: 'Doctor Vance, we must finalize the specialized incubator order before the fiscal deadline. Have you selected the model tier?' },
+                { speaker: 'F', text: 'Yes, after auditing the deep-sea hydrothermal datasets, only the cryogenic automatic system is capable of preserving core coral samples.' },
+                { speaker: 'M', text: 'Excellent. The internal micro-sensor grid is extremely delicate. What is the mandatory calibration interval period?' },
+                { speaker: 'F', text: 'The specification manual enforces a strict recalibration every sixteen weeks to prevent environmental baseline drift.' },
+                { speaker: 'M', text: 'Understood. The upfront capital cost excludes logistics coverage. The baseline maintenance premium fee is quoted at four hundred and fifty pounds.' },
+                { speaker: 'F', text: 'That is quite reasonable. Did you bargain for any extra multi-user software node licenses?' },
+                { speaker: 'M', text: 'Yes, the vendor agreed to grant five complimentary software diagnostic nodes licensed as a sign-up incentive.' },
+                { speaker: 'F', text: 'Perfect. Our research vessel leaves port soon. When is the scheduled deep-sea deployment date?' },
+                { speaker: 'M', text: 'The oceanographic technicians booked the sub-surface hydraulic launch on the fourteenth of September.' },
+                { speaker: 'F', text: 'Great. Please ensure the structural sensory array is mounted securely in the western quadrant matrix of the vessel deck.' },
+                { speaker: 'M', text: 'I will log that area into the manifest. The telemetry tracking unit serial identifier is registered under the serial code hydra eighty-eight.' },
+                { speaker: 'F', text: 'Fantastic. Let\'s look over the inner mechanical structural containment layout next.' },
+                { speaker: 'N', text: 'You now have thirty seconds to read questions eight to fourteen.' },
+                { speaker: 'PAUSE', duration: 30000 },
+                { speaker: 'N', text: 'Now listen carefully and answer questions eight to fourteen.' },
+                { speaker: 'F', text: 'The pressure resistance values must withstand extreme benthic depths.' },
+                { speaker: 'M', text: 'Indeed. The top preservation deck is secured by high-pressure titanium valves to control core compression parameters.' },
+                { speaker: 'F', text: 'And how do we insulate the core matrix from intense deep-sea volcanic heat?' },
+                { speaker: 'M', text: 'The thermal insulation relies on a double layer substrate. The inner vacuum uses porous aerogel blankets, layered externally with thick dense fiberglass mesh compounds.' },
+                { speaker: 'F', text: 'What mechanical solution prevents structural damage from underwater seismic waves?' },
+                { speaker: 'M', text: 'The hydraulic stabilizer base integrates active magnetic pistons to absorb multidirectional vibration waves instantly.' },
+                { speaker: 'F', text: 'Superb engineering. Let\'s make sure the tracking control code is marked as beta-nine.' },
+                { speaker: 'M', text: 'Actually, it has been updated to code omega-three, bound for the target port of Aberdeen, verified by our logistics head, inspector John.' },
+                { speaker: 'F', text: 'Splendid. All configurations are verified.' }
+            ],
+            part2: [
+                { speaker: 'N', text: 'Part two. You will hear an official academic presentation delivered by a senior urban planning professor regarding the layout configurations of an Eco-Architectural Complex.' },
+                { speaker: 'N', text: 'First, you have thirty seconds to look at questions fifteen to twenty-seven.' },
+                { speaker: 'PAUSE', duration: 30000 },
+                { speaker: 'F', text: 'Good morning distinguished delegates, and welcome to our eco-architectural conference workshop. Before we commence our physical itinerary, please direct your attention to the Complex Zonal Blueprint displayed on your terminal screens. As you can deduce from the architectural node paths, our main entry Ticketing Hall is located at Node A. Right adjacent to it, the Historical Oil Paintings Gallery is spread across Node B, serving as a primary cultural interface. For those who are interested in auditing 3D models, the Contemporary Sculpture Pavilion is situated at Node C. Our famous Modern Photography Exhibition is facing the east wing at Node D. If you require virtual graphics, the Interactive Digital Media Studio is waiting to assist you at Node E. Finally, the Souvenir Gift Shop is sitting at Node F, making transit extremely convenient for departing visitors near the central exit gate.' },
+                { speaker: 'F', text: 'Now, let me highlight some critical landmarks inside. The contemporary sculpture pavilion is located inside the center area at node C. The oil paintings are hung in the west hall at node B. The photography exhibition is mounted at node D. The interactive studio is placed at node E. The gift shop is at node F. And the central cafeteria lounge sits directly inside the ticketing perimeter at node A.' },
+                { speaker: 'F', text: 'Please note that flash photography is completely prohibited inside all zones to protect old pigments from light degradation. The classical building structure was originally constructed during the late nineteenth century, reflecting authentic Victorian masonry. Furthermore, cloakroom options are completely free for all validation ticket holders. Our guided educational tours run twice a day during weekdays, not every hour. Finally, the gallery directors intend to launch an outdoor sculpture park next summer to expand the green boundary space.' }
+            ],
+            part3: [
+                { speaker: 'N', text: 'Part three. You will hear an intense critical debate among doctorate economics candidates evaluating financial lifecycle models for renewable energy implementations.' },
+                { speaker: 'N', text: 'First, you have thirty seconds to look at questions twenty-eight to forty.' },
+                { speaker: 'PAUSE', duration: 30000 },
+                { speaker: 'M', text: 'Hi Sarah. Thanks for joining this evaluation session. We must address the primary flaws in our sustainable housing project blueprints before submission day.' },
+                { speaker: 'F', text: 'Hi John. Yes, I agree completely. Our structural climate simulations showed that the windows allowed too much heat loss during winter because the seal insulation material was poorly selected.' },
+                { speaker: 'M', text: 'Exactly. The cold wind drafts leaked through the glass gaps. This also explains why Professor Davis rejected our first choice of insulation material. He warned that it released harmful chemical gases when exposed to sunlight.' },
+                { speaker: 'F', text: 'Yes, toxic off-gassing violates green codes. Which material did we choose for the external wall paneling instead?' },
+                { speaker: 'M', text: 'We selected recycled timber boards treated with organic oil for maximum sustainability credits. It keeps the carbon footprint low.' },
+                { speaker: 'F', text: 'Perfect. And what is the main power source for the smart heating grid system?' },
+                { speaker: 'M', text: 'We are using a roof-mounted solar photovoltaic array grid to generate clean electricity. It covers all internal operational power demands.' },
+                { speaker: 'F', text: 'Excellent. How will we demonstrate our architectural workflow model during the finals?' },
+                { speaker: 'M', text: 'By executing a real-time 3D interactive virtual walkthrough for the jury panels. It showcases structural physics metrics dynamically.' },
+                { speaker: 'F', text: 'Great. Chloe needs to calculate the total embedded carbon metrics of the concrete before our next meeting.' },
+                { speaker: 'M', text: 'Yes, she is auditing the foundation materials using an advanced finite element analysis plug-in to map out structural stress lines precisely.' },
+                { speaker: 'F', text: 'Perfect. We also faced a challenge because the local meteorological website database was corrupted, which made historical wind logs unreadable for a few days.' },
+                { speaker: 'M', text: 'Yes, but we managed to restore the weather metrics. By the way, we changed the rainwater collection tank placement because the weight of the full water tank would stress the roof frames dangerously.' },
+                { speaker: 'F', text: 'Good engineering catch. Our summary conclusion will focus on a comparative lifecycle cost benefit financial matrix to prove long term savings over fifty years.' },
+                { speaker: 'M', text: 'And all three group members sitting together collectively will do the final formatting sweep to verify citations and style layouts. The file must be uploaded by 2 PM on Wednesday afternoon exactly.' },
+                { speaker: 'F', text: 'I am confident we can achieve a clean first class distinction score metric with this high level calculation data.' },
+                { speaker: 'N', text: 'This is the end of the listening test. You now have ten minutes to fill in and transfer your answers to the final answer sheet.' }
+            ]
+        };
+
+        const answerKey = {
+            q1: "cryogenic automatic", q2: "16", q3: "450", q4: "5", q5: "14", q6: "western", q7: "hydra88",
+            q8: "titanium valves", q9: "aerogel", q10: "fiberglass", q11: "magnetic pistons", q12: "omega-3", q13: "aberdeen", q14: "john",
+            q15: "B", q16: "A", q17: "D", q18: "C", q19: "F", q20: "E",
+            q21: "TRUE", q22: "FALSE", q23: "TRUE", q24: "FALSE", q25: "FALSE", q26: "NOT GIVEN", q27: "TRUE",
+            q28: "A", q29: "A", q30: "A", q31: "A", q32: "A", q33: "A", q34: "A", q35: "A", q36: "A", q37: "A", q38: "A", q39: "A", q40: "A"
+        };
+
+        let systemVoices = [];
+        let currentItemIndex = 0;
+        let timeoutNode = null;
+
+        function loadVoices() {
+            systemVoices = window.speechSynthesis.getVoices();
+        }
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+
+        function startTest() {
+            const nameInput = document.getElementById('candidate-name').value.trim();
+            if(!nameInput) {
+                alert("Please log in by typing your full candidate name.");
+                return;
+            }
+            document.getElementById('display-name').innerText = nameInput;
+            document.getElementById('start-screen').style.display = 'none';
+            
+            timerInterval = setInterval(() => {
+                totalTime--;
+                let mins = Math.floor(totalTime / 60);
+                let secs = totalTime % 60;
+                document.getElementById('timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if(totalTime <= 300) { 
+                    document.getElementById('timer').style.backgroundColor = '#dc2626';
+                    document.getElementById('timer').style.color = 'white';
+                }
+                if(totalTime <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest(true);
+                }
+            }, 1000);
+            initHighlighter();
+        }
+
+        function toggleAudio() {
+            const btn = document.getElementById('audio-control-btn');
+            const status = document.getElementById('audio-status');
+
+            if (isPlaying) {
+                window.speechSynthesis.cancel();
+                if(timeoutNode) clearTimeout(timeoutNode);
+                isPlaying = false;
+                btn.innerText = "Play Audio";
+                btn.style.backgroundColor = "var(--primary-color)";
+                status.innerText = "AI Audio generation was paused.";
+            } else {
+                isPlaying = true;
+                btn.innerText = "Stop Audio";
+                btn.style.backgroundColor = "#475569";
+                status.innerText = `Part ${currentPart} sequence running...`;
+                executeSpeechQueue();
+            }
+        }
+
+        function executeSpeechQueue() {
+            const currentSequence = audioSequence[`part${currentPart}`];
+            
+            if (currentItemIndex >= currentSequence.length) {
+                isPlaying = false;
+                currentItemIndex = 0;
+                const btn = document.getElementById('audio-control-btn');
+                btn.innerText = "Play Audio";
+                btn.style.backgroundColor = "var(--primary-color)";
+                document.getElementById('audio-status').innerText = `Track for Part ${currentPart} completed execution sequence.`;
+                return;
+            }
+
+            let currentItem = currentSequence[currentItemIndex];
+
+            if (currentItem.speaker === "PAUSE") {
+                document.getElementById('audio-status').innerText = `[Official Interval] Analyzing target questions. Please read questions carefully on screen...`;
+                timeoutNode = setTimeout(() => {
+                    if (isPlaying) {
+                        currentItemIndex++;
+                        executeSpeechQueue();
+                    }
+                }, currentItem.duration);
+            } else {
+                let utterance = new SpeechSynthesisUtterance(currentItem.text);
+                
+                let selectedVoice = null;
+                if (currentItem.speaker === "M") {
+                    selectedVoice = systemVoices.find(v => (v.lang.includes('en-GB') || v.lang.includes('en-US')) && v.name.toLowerCase().includes('male')) ||
+                                    systemVoices.find(v => v.lang.includes('en-GB')) || systemVoices.find(v => v.lang.includes('en'));
+                } else if (currentItem.speaker === "F") {
+                    selectedVoice = systemVoices.find(v => (v.lang.includes('en-GB') || v.lang.includes('en-US')) && v.name.toLowerCase().includes('female')) ||
+                                    systemVoices.find(v => v.lang.includes('en-US')) || systemVoices.find(v => v.lang.includes('en'));
+                } else {
+                    selectedVoice = systemVoices.find(v => v.lang.includes('en-GB')) || systemVoices.find(v => v.lang.includes('en'));
+                }
+
+                if(selectedVoice) utterance.voice = selectedVoice;
+                utterance.lang = 'en-GB';
+                utterance.volume = currentVolume;
+                utterance.rate = 0.94; 
+                utterance.pitch = currentItem.speaker === "M" ? 0.85 : (currentItem.speaker === "F" ? 1.05 : 1.0); 
+
+                document.getElementById('audio-status').innerText = `[Active Audio Stream] Speaker (${currentItem.speaker}) is narrating context...`;
+
+                utterance.onend = function() {
+                    if (isPlaying) {
+                        currentItemIndex++;
+                        executeSpeechQueue();
+                    }
+                };
+
+                utterance.onerror = function() {
+                    if (isPlaying) {
+                        currentItemIndex++;
+                        executeSpeechQueue();
+                    }
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function adjustVolume() {
+            const slider = document.getElementById('volume-slider');
+            currentVolume = parseFloat(slider.value);
+        }
+
+        function changePart(direction) {
+            if(isPlaying) {
+                window.speechSynthesis.cancel();
+                if(timeoutNode) clearTimeout(timeoutNode);
+                isPlaying = false;
+            }
+
+            currentItemIndex = 0; 
+            document.getElementById(`part${currentPart}`).classList.remove('active');
+            currentPart += direction;
+            document.getElementById(`part${currentPart}`).classList.add('active');
+
+            const btn = document.getElementById('audio-control-btn');
+            btn.innerText = "Play Audio";
+            btn.style.backgroundColor = "var(--primary-color)";
+            document.getElementById('audio-status').innerText = `Switched view context to Part ${currentPart}. Click play to trigger speech text.`;
+
+            document.getElementById('btn-prev').disabled = (currentPart === 1);
+            document.getElementById('btn-next').disabled = (currentPart === 3);
+        }
+
+        function submitTest(isAutomatic = false) {
+            if(!isAutomatic) {
+                let confirmation = confirm("Are you certain you want to hand in your listening answer sheet?");
+                if(!confirmation) return;
+            }
+
+            clearInterval(timerInterval);
+            window.speechSynthesis.cancel();
+            if(timeoutNode) clearTimeout(timeoutNode);
+            isPlaying = false;
+            document.body.classList.add('review-mode');
+
+            let rawScore = 0;
+
+            for(let i = 1; i <= 40; i++) {
+                let field = document.getElementById(`q${i}`);
+                if(field) {
+                    if(field.tagName === "INPUT") {
+                        field.setAttribute('value', field.value);
+                    } else if (field.tagName === "SELECT") {
+                        for(let opt of field.options) {
+                            if(opt.value === field.value) opt.setAttribute('selected', 'selected');
+                        }
+                    }
+                } else {
+                    let radios = document.getElementsByName(`q${i}`);
+                    for(let rad of radios) {
+                        if(rad.checked) rad.setAttribute('checked', 'checked');
+                    }
+                }
+            }
+
+            for(let i = 1; i <= 40; i++) {
+                let userVal = "";
+                let field = document.getElementById(`q${i}`);
+                let insertionContainer = null;
+
+                if(field) {
+                    userVal = field.value.trim().toLowerCase();
+                    insertionContainer = field.parentElement;
+                } else {
+                    let radios = document.getElementsByName(`q${i}`);
+                    for(let rad of radios) {
+                        if(rad.checked) userVal = rad.value.toUpperCase();
+                        rad.disabled = true;
+                    }
+                    insertionContainer = radios[0]?.parentElement?.parentElement;
+                }
+
+                let exactCorrectKey = answerKey[`q${i}`].toLowerCase();
+
+                if(userVal === exactCorrectKey) {
+                    rawScore++;
+                    let span = document.createElement('span');
+                    span.className = "correct-ans";
+                    span.innerText = `✓ Correct (${answerKey['q'+i]})`;
+                    insertionContainer.appendChild(span);
+                } else {
+                    let span = document.createElement('span');
+                    span.className = "correct-ans";
+                    span.style.color = "var(--danger-color)";
+                    span.innerText = `✗ Incorrect (Ans: ${answerKey['q'+i]})`;
+                    insertionContainer.appendChild(span);
+                }
+            }
+
+            document.getElementById('score-candidate-name').innerText = document.getElementById('display-name').innerText;
+            document.getElementById('score-raw-out').innerText = `Score: ${rawScore} / 40 Answers Correct`;
+            document.getElementById('score-band-out').innerText = estimateIELTSListeningBand(rawScore);
+            document.getElementById('score-screen').style.display = 'flex';
+        }
+
+        function closeScoreScreen() {
+            document.getElementById('score-screen').style.display = 'none';
+            changePart(1 - currentPart); 
+        }
+
+        function estimateIELTSListeningBand(score) {
+            if(score >= 39) return "9.0";
+            if(score >= 37) return "8.5";
+            if(score >= 35) return "8.0";
+            if(score >= 32) return "7.5";
+            if(score >= 30) return "7.0";
+            if(score >= 27) return "6.5";
+            if(score >= 23) return "6.0";
+            if(score >= 19) return "5.5";
+            if(score >= 15) return "5.0";
+            return "Below 5.0";
+        }
+
+        // Highlight Feature Engine
+        let currentSavedRange = null;
+        function initHighlighter() {
+            const highlightMenu = document.getElementById('highlight-menu');
+            document.addEventListener('mouseup', (e) => {
+                const selection = window.getSelection();
+                const selectedText = selection.toString().trim();
+                if (selectedText !== '') {
+                    currentSavedRange = selection.getRangeAt(0).cloneRange();
+                    highlightMenu.style.left = `${e.clientX}px`;
+                    highlightMenu.style.top = `${e.clientY - 35}px`;
+                    highlightMenu.style.display = 'block';
+                } else {
+                    highlightMenu.style.display = 'none';
+                }
+            });
+            highlightMenu.addEventListener('click', () => {
+                if (currentSavedRange) {
+                    const span = document.createElement('span');
+                    span.style.backgroundColor = '#fef08a';
+                    currentSavedRange.surroundContents(span);
+                    window.getSelection().removeAllRanges();
+                }
+                highlightMenu.style.display = 'none';
+            });
+        }
+    </script>
+</body>
+</html>
